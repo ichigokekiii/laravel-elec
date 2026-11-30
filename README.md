@@ -11,9 +11,9 @@ Laravel does all searching, filtering, sorting and paging. React sends the query
 
 ## What you need
 
-- PHP 8.2 or newer, with the `pdo_sqlite`, `fileinfo` and `gd` extensions
+- PHP 8.4 or newer, with the `pdo_sqlite`, `fileinfo` and `gd` extensions
 - Composer 2
-- Node.js 20 or newer, with npm
+- Node.js 20.19+ or 22.12+, with npm
 
 ## Set up the API (petal-express)
 
@@ -132,7 +132,8 @@ A bouquet has `title`, `body`, `price` (whole pesos, up to 16 digits), `category
 | 404 | No bouquet with that id | `{"message":"Record not found."}` |
 | 409 | Force delete on a bouquet that is not in Trash | `{"message":"..."}` |
 | 422 | A field or query parameter is not valid | `{"message":"...","errors":{"field":["..."]}}` |
-| 429 | Too many login tries | `{"message":"..."}` |
+| 422 | Too many login tries (the sixth try within a minute is locked out) | `{"message":"...","errors":{"email":["..."]}}` |
+| 429 | Too many email verification requests | `{"message":"..."}` |
 
 ## Query parameters for GET /api/bouquets
 
@@ -149,7 +150,7 @@ All are optional. Rules come from `petal-express/app/Http/Requests/BouquetIndexR
 | `per_page` | `6`, `9` or `10` | Bouquets per page. Default 9 |
 | `page` | 1 or more | Page number |
 
-Any other value for these parameters returns 422 with a message. When two bouquets tie on the sort column, the newer one comes first.
+Any other value for these parameters returns 422 with a message. When two bouquets tie on the sort column, they are ordered by id in the same direction (`asc` puts the older one first, `desc` the newer one).
 
 The reply has `data` (the bouquets), `links` and `meta` (`current_page`, `last_page`, `total`). An empty result is still 200, with `"data": []`.
 

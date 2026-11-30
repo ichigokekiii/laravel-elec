@@ -313,6 +313,18 @@ class BouquetApiTest extends TestCase
         );
     }
 
+    public function test_sort_by_created_at_ties_follow_the_sort_order(): void
+    {
+        // same created_at for all three, so only the id tie breaker decides
+        $this->freezeTime();
+        $this->bouquet('First', 1000);
+        $this->bouquet('Second', 1000);
+        $this->bouquet('Third', 1000);
+
+        $this->assertSame(['First', 'Second', 'Third'], $this->titles('/api/bouquets?sort_by=created_at&sort_order=asc'));
+        $this->assertSame(['Third', 'Second', 'First'], $this->titles('/api/bouquets?sort_by=created_at&sort_order=desc'));
+    }
+
     public function test_no_sort_means_newest_first(): void
     {
         $this->bouquet('First', 1000);

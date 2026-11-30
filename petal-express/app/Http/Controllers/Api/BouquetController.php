@@ -45,10 +45,15 @@ class BouquetController extends Controller
             })
             ->when($request->filled('sort_by'), function ($query) use ($request) {
                 // a blank sort_order arrives as null, so fall back with ?: not a default
-                $query->orderBy($request->input('sort_by'), $request->input('sort_order') ?: 'asc');
+                $sortOrder = $request->input('sort_order') ?: 'asc';
+
+                // ties on the sort column follow the same direction by id
+                $query->orderBy($request->input('sort_by'), $sortOrder)
+                    ->orderBy('id', $sortOrder);
+            }, function ($query) {
+                // newest first when nothing is picked
+                $query->orderByDesc('id');
             })
-            // newest first when nothing is picked, and the tie breaker when something is
-            ->orderByDesc('id')
             ->paginate($request->integer('per_page') ?: 9)
             ->withQueryString();
 
