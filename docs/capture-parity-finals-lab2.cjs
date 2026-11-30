@@ -158,7 +158,7 @@ async function settle(page) {
     await page.waitForTimeout(400);
 }
 
-(async () => {
+async function main() {
     const [baseUrl, outArg, altBaseUrl] = process.argv.slice(2);
     if (!baseUrl || !outArg) {
         console.error('usage: node docs/capture-parity-finals-lab2.cjs <baseUrl> <outDir> [altBaseUrl]');
@@ -225,7 +225,14 @@ async function settle(page) {
 
     await browser.close();
     console.log(`done: ${saved} saved, ${skipped} skipped, in ${outDir}`);
-})().catch((err) => {
-    console.error(err);
-    process.exit(1);
-});
+}
+
+// feel.cjs reuses the states and logins
+module.exports = { STATES, LOGINS };
+
+if (require.main === module) {
+    main().catch((err) => {
+        console.error(err);
+        process.exit(1);
+    });
+}
