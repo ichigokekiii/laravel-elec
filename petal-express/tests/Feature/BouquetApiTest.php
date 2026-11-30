@@ -321,6 +321,21 @@ class BouquetApiTest extends TestCase
         $this->assertSame(['Second', 'First'], $this->titles('/api/bouquets'));
     }
 
+    public function test_blank_query_fields_fall_back_to_the_defaults(): void
+    {
+        $this->bouquet('Bravo', 1000);
+        $this->bouquet('Alpha', 1000);
+        $this->bouquet('Charlie', 1000);
+
+        // a query bar may send every field, even the empty ones
+        $this->assertSame(['Alpha', 'Bravo', 'Charlie'], $this->titles('/api/bouquets?sort_by=title&sort_order='));
+        $this->assertSame(['Charlie', 'Alpha', 'Bravo'], $this->titles('/api/bouquets?sort_by=&sort_order='));
+
+        $this->getJson('/api/bouquets?per_page=')
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 9);
+    }
+
     public function test_search_category_price_and_sort_work_together(): void
     {
         $this->bouquet('Rose Small', 900, $this->birthday);

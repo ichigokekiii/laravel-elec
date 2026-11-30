@@ -44,11 +44,12 @@ class BouquetController extends Controller
                 $query->where('price', '<=', $request->integer('max_price'));
             })
             ->when($request->filled('sort_by'), function ($query) use ($request) {
-                $query->orderBy($request->input('sort_by'), $request->input('sort_order', 'asc'));
+                // a blank sort_order arrives as null, so fall back with ?: not a default
+                $query->orderBy($request->input('sort_by'), $request->input('sort_order') ?: 'asc');
             })
             // newest first when nothing is picked, and the tie breaker when something is
             ->orderByDesc('id')
-            ->paginate($request->integer('per_page', 9))
+            ->paginate($request->integer('per_page') ?: 9)
             ->withQueryString();
 
         return BouquetResource::collection($bouquets);
