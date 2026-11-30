@@ -11,6 +11,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class BouquetPriceTest extends TestCase
@@ -22,15 +24,16 @@ class BouquetPriceTest extends TestCase
         $admin = User::factory()->admin()->create();
         $category = Category::query()->create(['name' => 'Birthday']);
 
-        $this->actingAs($admin)
-            ->post(route('admin.posts.store'), [
-                'title' => 'Number price',
-                'body' => 'Saved as a whole number.',
-                'price' => '1500',
-                'category_id' => $category->id,
-                'image' => UploadedFile::fake()->image('bouquet.jpg'),
-            ])
-            ->assertRedirect(route('admin.posts.index'));
+        Storage::fake('public');
+        Sanctum::actingAs($admin);
+
+        $this->postJson('/api/bouquets', [
+            'title' => 'Number price',
+            'body' => 'Saved as a whole number.',
+            'price' => '1500',
+            'category_id' => $category->id,
+            'image' => UploadedFile::fake()->image('bouquet.jpg'),
+        ])->assertCreated();
 
         $this->assertSame(1500, (int) DB::table('showcase_flowers')->where('title', 'Number price')->value('price'));
         $this->assertSame('₱1,500', Post::query()->where('title', 'Number price')->first()->priceLabel());

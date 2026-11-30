@@ -7,30 +7,28 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class RolePostAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_can_open_post_list_and_user_cannot(): void
+    public function test_admin_can_open_the_trash_list_and_user_cannot(): void
     {
-        $admin = User::factory()->admin()->create();
-        $user = User::factory()->create(['role' => 'user']);
+        Sanctum::actingAs(User::factory()->admin()->create());
+        $this->getJson('/api/bouquets/trash')->assertOk();
 
-        $this->actingAs($admin)
-            ->get(route('admin.posts.index'))
-            ->assertOk();
-
-        $this->actingAs($user)
-            ->get(route('admin.posts.index'))
-            ->assertForbidden();
+        Sanctum::actingAs(User::factory()->create(['role' => 'user']));
+        $this->getJson('/api/bouquets/trash')
+            ->assertForbidden()
+            ->assertJsonPath('message', 'You do not have access to this page.');
     }
 
-    public function test_user_can_show_post_and_admin_cannot_open_submit_form(): void
+    public function test_user_can_show_a_post(): void
     {
         $admin = User::factory()->admin()->create();
-        $user = User::factory()->create(['role' => 'user']);
 
         $post = Post::create([
             'title' => 'Test bouquet note',
@@ -39,34 +37,27 @@ class RolePostAccessTest extends TestCase
             'user_id' => $admin->id,
         ]);
 
-        $this->actingAs($user)
-            ->get(route('posts.show', $post))
+        Sanctum::actingAs(User::factory()->create(['role' => 'user']));
+
+        $this->getJson('/api/bouquets/'.$post->id)
             ->assertOk()
-            ->assertSee('Test bouquet note');
-
-        $this->actingAs($user)
-            ->get(route('posts.submit'))
-            ->assertOk();
-
-        $this->actingAs($admin)
-            ->get(route('posts.submit'))
-            ->assertForbidden();
+            ->assertJsonPath('data.title', 'Test bouquet note');
     }
 
     public function test_admin_can_store_a_post(): void
     {
+        Storage::fake('public');
         $admin = User::factory()->admin()->create();
         $category = Category::query()->create(['name' => 'Birthday']);
+        Sanctum::actingAs($admin);
 
-        $this->actingAs($admin)
-            ->post(route('admin.posts.store'), [
-                'title' => 'New admin post',
-                'body' => 'Created through the store action.',
-                'price' => '1500',
-                'category_id' => $category->id,
-                'image' => UploadedFile::fake()->image('bouquet.jpg'),
-            ])
-            ->assertRedirect(route('admin.posts.index'));
+        $this->postJson('/api/bouquets', [
+            'title' => 'New admin post',
+            'body' => 'Created through the store action.',
+            'price' => '1500',
+            'category_id' => $category->id,
+            'image' => UploadedFile::fake()->image('bouquet.jpg'),
+        ])->assertCreated();
 
         $this->assertDatabaseHas('showcase_flowers', [
             'title' => 'New admin post',
@@ -86,25 +77,9 @@ class RolePostAccessTest extends TestCase
             'user_id' => $admin->id,
         ]);
 
-        $this->get(route('bouquets.index'))
+        $this->getJson('/api/bouquets')
             ->assertOk()
-            ->assertSee('Sunrise Dozen')
-            ->assertSee('₱1,299');
-    }
-
-    public function test_user_static_submit_does_not_insert(): void
-    {
-        $user = User::factory()->create(['role' => 'user']);
-
-        $this->actingAs($user)
-            ->post(route('posts.submit.store'), [
-                'title' => 'Should not save',
-                'body' => 'Static form only.',
-            ])
-            ->assertRedirect(route('posts.submit'));
-
-        $this->assertDatabaseMissing('showcase_flowers', [
-            'title' => 'Should not save',
-        ]);
+            ->assertJsonPath('data.0.title', 'Sunrise Dozen')
+            ->assertJsonPath('data.0.price_label', '₱1,299');
     }
 }

@@ -8,35 +8,36 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class AdminPostImageTest extends TestCase
 {
     use RefreshDatabase;
 
+    private Category $category;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         Storage::fake('public');
+
+        Sanctum::actingAs(User::factory()->admin()->create());
+        $this->category = Category::query()->create(['name' => 'Birthday']);
     }
 
     public function test_replacing_the_photo_deletes_the_previous_file(): void
     {
-        [$admin, $category] = $this->adminAndCategory();
-
-        $this->actingAs($admin)->post(route('admin.posts.store'), $this->fields($category, [
-            'image' => UploadedFile::fake()->image('first.jpg'),
-        ]))->assertRedirect(route('admin.posts.index'));
-
-        $post = Post::query()->firstOrFail();
+        $post = $this->storeBouquet('first.jpg');
         $previous = $post->image;
         Storage::disk('public')->assertExists($previous);
 
-        $this->actingAs($admin)->post(route('admin.posts.update', $post), $this->fields($category, [
+        // react sends a new photo as multipart POST with _method=PUT
+        $this->postJson('/api/bouquets/'.$post->id, $this->fields([
             '_method' => 'PUT',
             'image' => UploadedFile::fake()->image('second.jpg'),
-        ]))->assertRedirect(route('admin.posts.index'));
+        ]))->assertOk();
 
         $post->refresh();
         $this->assertNotSame($previous, $post->image);
@@ -46,19 +47,13 @@ class AdminPostImageTest extends TestCase
 
     public function test_edit_without_a_new_photo_keeps_the_file(): void
     {
-        [$admin, $category] = $this->adminAndCategory();
-
-        $this->actingAs($admin)->post(route('admin.posts.store'), $this->fields($category, [
-            'image' => UploadedFile::fake()->image('keep.jpg'),
-        ]));
-
-        $post = Post::query()->firstOrFail();
+        $post = $this->storeBouquet('keep.jpg');
         $previous = $post->image;
 
-        $this->actingAs($admin)->post(route('admin.posts.update', $post), $this->fields($category, [
+        $this->postJson('/api/bouquets/'.$post->id, $this->fields([
             '_method' => 'PUT',
             'title' => 'Renamed bouquet',
-        ]))->assertRedirect(route('admin.posts.index'));
+        ]))->assertOk();
 
         $post->refresh();
         $this->assertSame('Renamed bouquet', $post->title);
@@ -68,102 +63,61 @@ class AdminPostImageTest extends TestCase
 
     public function test_create_and_edit_say_3_mb_when_the_photo_is_over_the_limit(): void
     {
-        [$admin, $category] = $this->adminAndCategory();
-        $post = $this->storeBouquet($admin, $category);
+        $post = $this->storeBouquet('ok.jpg');
 
-        $this->actingAs($admin)
-            ->from(route('admin.posts.create'))
-            ->post(route('admin.posts.store'), $this->fields($category, [
-                'image' => $this->oversizedPhoto(),
-            ]))
-            ->assertRedirect(route('admin.posts.create'))
-            ->assertSessionHasErrors([
-                'image' => 'The photo must be 3 MB or smaller.',
-            ]);
+        $create = $this->postJson('/api/bouquets', $this->fields([
+            'image' => $this->oversizedPhoto(),
+        ]));
+        $create->assertUnprocessable();
+        $this->assertSame(['The photo must be 3 MB or smaller.'], $create->json('errors.image'));
 
-        $this->actingAs($admin)
-            ->from(route('admin.posts.edit', $post))
-            ->post(route('admin.posts.update', $post), $this->fields($category, [
-                '_method' => 'PUT',
-                'image' => $this->oversizedPhoto(),
-            ]))
-            ->assertRedirect(route('admin.posts.edit', $post))
-            ->assertSessionHasErrors([
-                'image' => 'The photo must be 3 MB or smaller.',
-            ]);
-
-        $this->assertNotSame(
-            ['The image failed to upload.'],
-            session('errors')->get('image')
-        );
+        $edit = $this->postJson('/api/bouquets/'.$post->id, $this->fields([
+            '_method' => 'PUT',
+            'image' => $this->oversizedPhoto(),
+        ]));
+        $edit->assertUnprocessable();
+        $this->assertSame(['The photo must be 3 MB or smaller.'], $edit->json('errors.image'));
     }
 
     public function test_create_and_edit_say_3_mb_when_php_rejects_the_upload(): void
     {
-        [$admin, $category] = $this->adminAndCategory();
-        $post = $this->storeBouquet($admin, $category);
-        $rejected = $this->phpRejectedUpload();
+        $post = $this->storeBouquet('ok.jpg');
 
-        $this->actingAs($admin)
-            ->from(route('admin.posts.create'))
-            ->post(route('admin.posts.store'), $this->fields($category, [
-                'image' => $rejected,
-            ]))
-            ->assertRedirect(route('admin.posts.create'));
+        $create = $this->postJson('/api/bouquets', $this->fields([
+            'image' => $this->phpRejectedUpload(),
+        ]));
+        $create->assertUnprocessable();
+        $this->assertSame(['The photo must be 3 MB or smaller.'], $create->json('errors.image'));
 
-        $this->assertSame(
-            ['The photo must be 3 MB or smaller.'],
-            session('errors')->get('image')
-        );
-
-        $rejected = $this->phpRejectedUpload();
-
-        $this->actingAs($admin)
-            ->from(route('admin.posts.edit', $post))
-            ->post(route('admin.posts.update', $post), $this->fields($category, [
-                '_method' => 'PUT',
-                'image' => $rejected,
-            ]))
-            ->assertRedirect(route('admin.posts.edit', $post));
-
-        $this->assertSame(
-            ['The photo must be 3 MB or smaller.'],
-            session('errors')->get('image')
-        );
-    }
-
-    /**
-     * @return array{0: User, 1: Category}
-     */
-    private function adminAndCategory(): array
-    {
-        $admin = User::factory()->admin()->create();
-        $category = Category::query()->create(['name' => 'Birthday']);
-
-        return [$admin, $category];
+        $edit = $this->postJson('/api/bouquets/'.$post->id, $this->fields([
+            '_method' => 'PUT',
+            'image' => $this->phpRejectedUpload(),
+        ]));
+        $edit->assertUnprocessable();
+        $this->assertSame(['The photo must be 3 MB or smaller.'], $edit->json('errors.image'));
     }
 
     /**
      * @param  array<string, mixed>  $extra
      * @return array<string, mixed>
      */
-    private function fields(Category $category, array $extra = []): array
+    private function fields(array $extra = []): array
     {
         return array_merge([
             'title' => 'Sample bouquet',
             'body' => 'A short description for the test.',
             'price' => '1500',
-            'category_id' => $category->id,
+            'category_id' => $this->category->id,
         ], $extra);
     }
 
-    private function storeBouquet(User $admin, Category $category): Post
+    private function storeBouquet(string $fileName): Post
     {
-        $this->actingAs($admin)->post(route('admin.posts.store'), $this->fields($category, [
-            'image' => UploadedFile::fake()->image('ok.jpg'),
-        ]))->assertRedirect(route('admin.posts.index'));
+        $this->postJson('/api/bouquets', $this->fields([
+            'image' => UploadedFile::fake()->image($fileName),
+        ]))->assertCreated();
 
-        return Post::query()->firstOrFail();
+        return Post::query()->latest('id')->firstOrFail();
     }
 
     private function oversizedPhoto(): UploadedFile

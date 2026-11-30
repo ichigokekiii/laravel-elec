@@ -7,6 +7,7 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class LabActThreeTest extends TestCase
@@ -15,18 +16,16 @@ class LabActThreeTest extends TestCase
 
     public function test_missing_category_does_not_save(): void
     {
-        $admin = User::factory()->admin()->create();
+        Sanctum::actingAs(User::factory()->admin()->create());
 
-        $this->actingAs($admin)
-            ->from(route('admin.posts.create'))
-            ->post(route('admin.posts.store'), [
-                'title' => 'No category bouquet',
-                'body' => 'Missing the category.',
-                'price' => '900',
-                'image' => UploadedFile::fake()->image('bouquet.jpg'),
-            ])
-            ->assertRedirect(route('admin.posts.create'))
-            ->assertSessionHasErrors('category_id');
+        $this->postJson('/api/bouquets', [
+            'title' => 'No category bouquet',
+            'body' => 'Missing the category.',
+            'price' => '900',
+            'image' => UploadedFile::fake()->image('bouquet.jpg'),
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['category_id' => 'Please pick a category.']);
 
         $this->assertDatabaseMissing('showcase_flowers', [
             'title' => 'No category bouquet',
@@ -37,21 +36,16 @@ class LabActThreeTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $post = $this->bouquet($admin, 'Hide Me');
+        Sanctum::actingAs($admin);
 
-        $this->actingAs($admin)
-            ->delete(route('admin.posts.destroy', $post))
-            ->assertRedirect(route('admin.posts.index'));
+        $this->deleteJson('/api/bouquets/'.$post->id)->assertOk();
 
         $this->assertSoftDeleted('showcase_flowers', ['id' => $post->id]);
+        $this->assertNotContains('Hide Me', $this->showcaseTitles());
 
-        $this->get(route('bouquets.index'))
+        $this->getJson('/api/bouquets/trash')
             ->assertOk()
-            ->assertDontSee('Hide Me');
-
-        $this->actingAs($admin)
-            ->get(route('admin.posts.trash'))
-            ->assertOk()
-            ->assertSee('Hide Me');
+            ->assertJsonPath('data.0.title', 'Hide Me');
     }
 
     public function test_restore_puts_the_bouquet_back_on_the_showcase(): void
@@ -59,16 +53,12 @@ class LabActThreeTest extends TestCase
         $admin = User::factory()->admin()->create();
         $post = $this->bouquet($admin, 'Bring Me Back');
         $post->delete();
+        Sanctum::actingAs($admin);
 
-        $this->actingAs($admin)
-            ->patch(route('admin.posts.restore', $post))
-            ->assertRedirect(route('admin.posts.index'));
+        $this->patchJson('/api/bouquets/'.$post->id.'/restore')->assertOk();
 
         $this->assertNotSoftDeleted('showcase_flowers', ['id' => $post->id]);
-
-        $this->get(route('bouquets.index'))
-            ->assertOk()
-            ->assertSee('Bring Me Back');
+        $this->assertContains('Bring Me Back', $this->showcaseTitles());
     }
 
     public function test_force_delete_removes_the_row(): void
@@ -76,10 +66,9 @@ class LabActThreeTest extends TestCase
         $admin = User::factory()->admin()->create();
         $post = $this->bouquet($admin, 'Gone Forever');
         $post->delete();
+        Sanctum::actingAs($admin);
 
-        $this->actingAs($admin)
-            ->delete(route('admin.posts.force', $post))
-            ->assertRedirect(route('admin.posts.trash'));
+        $this->deleteJson('/api/bouquets/'.$post->id.'/force')->assertOk();
 
         $this->assertDatabaseMissing('showcase_flowers', [
             'id' => $post->id,
@@ -89,12 +78,10 @@ class LabActThreeTest extends TestCase
     public function test_user_cannot_delete_a_bouquet(): void
     {
         $admin = User::factory()->admin()->create();
-        $user = User::factory()->create();
         $post = $this->bouquet($admin, 'Stay Put');
+        Sanctum::actingAs(User::factory()->create());
 
-        $this->actingAs($user)
-            ->delete(route('admin.posts.destroy', $post))
-            ->assertForbidden();
+        $this->deleteJson('/api/bouquets/'.$post->id)->assertForbidden();
 
         $this->assertNotSoftDeleted('showcase_flowers', ['id' => $post->id]);
     }
@@ -107,16 +94,13 @@ class LabActThreeTest extends TestCase
             $this->bouquet($admin, sprintf('Paged bouquet %02d', $number));
         }
 
-        $this->get(route('bouquets.index'))
-            ->assertOk()
-            ->assertSee('Paged bouquet 10')
-            ->assertSee('Paged bouquet 02')
-            ->assertDontSee('Paged bouquet 01');
+        $first = $this->showcaseTitles();
+        $this->assertCount(9, $first);
+        $this->assertContains('Paged bouquet 10', $first);
+        $this->assertContains('Paged bouquet 02', $first);
+        $this->assertNotContains('Paged bouquet 01', $first);
 
-        $this->get(route('bouquets.index', ['page' => 2]))
-            ->assertOk()
-            ->assertSee('Paged bouquet 01')
-            ->assertDontSee('Paged bouquet 10');
+        $this->assertSame(['Paged bouquet 01'], $this->showcaseTitles(['page' => 2]));
     }
 
     public function test_category_filter_shows_only_that_category(): void
@@ -128,10 +112,7 @@ class LabActThreeTest extends TestCase
         $this->bouquet($admin, 'Birthday Only', $birthday);
         $this->bouquet($admin, 'Sympathy Only', $sympathy);
 
-        $this->get(route('bouquets.index', ['category' => $birthday->id]))
-            ->assertOk()
-            ->assertSee('Birthday Only')
-            ->assertDontSee('Sympathy Only');
+        $this->assertSame(['Birthday Only'], $this->showcaseTitles(['category' => $birthday->id]));
     }
 
     public function test_seeder_creates_one_hundred_bouquets(): void
@@ -140,6 +121,17 @@ class LabActThreeTest extends TestCase
 
         $this->assertSame(100, Post::count());
         $this->assertSame(5, Category::count());
+    }
+
+    /**
+     * @param  array<string, mixed>  $query
+     * @return list<string>
+     */
+    private function showcaseTitles(array $query = []): array
+    {
+        return $this->getJson('/api/bouquets?'.http_build_query($query))
+            ->assertOk()
+            ->json('data.*.title');
     }
 
     private function bouquet(User $admin, string $title, ?Category $category = null): Post
