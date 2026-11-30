@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiErrors } from '../../api/axios';
-import AuthSessionStatus from '../../components/AuthSessionStatus';
 import InputError from '../../components/InputError';
 import InputLabel from '../../components/InputLabel';
 import PrimaryButton from '../../components/PrimaryButton';
@@ -14,7 +13,8 @@ export default function Register() {
     const { register } = useAuth();
     const [form, setForm] = useState({ name: '', email: '', password: '', password_confirmation: '' });
     const [errors, setErrors] = useState({});
-    const [status, setStatus] = useState(null);
+    // the guest layout has no toast, so a failure that is not a 422 shows as a red line
+    const [problem, setProblem] = useState(null);
 
     function change(event) {
         setForm({ ...form, [event.target.name]: event.target.value });
@@ -27,14 +27,18 @@ export default function Register() {
         } catch (error) {
             // blade kept name and email but never the passwords
             setErrors(apiErrors(error));
-            setStatus(error.response?.status === 422 ? null : 'Could not register. Please try again.');
+            setProblem(error.response?.status === 422 ? null : 'Could not register. Please try again.');
             setForm({ ...form, password: '', password_confirmation: '' });
         }
     }
 
     return (
         <GuestLayout>
-            <AuthSessionStatus className="mb-4" status={status} />
+            {problem && (
+                <div className="mb-4 font-medium text-sm text-red-600">
+                    {problem}
+                </div>
+            )}
 
             <form onSubmit={submit}>
                 <div>

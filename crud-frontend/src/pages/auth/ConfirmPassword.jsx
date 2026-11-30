@@ -14,6 +14,8 @@ export default function ConfirmPassword() {
     const navigate = useNavigate();
     const [password, setPassword] = useState('');
     const [errors, setErrors] = useState({});
+    // the guest layout has no toast, so a failure that is not a 422 shows as a red line
+    const [problem, setProblem] = useState(null);
 
     async function submit(event) {
         event.preventDefault();
@@ -21,8 +23,8 @@ export default function ConfirmPassword() {
             await confirmPassword({ password });
             navigate(location.state?.from ?? '/dashboard', { replace: true });
         } catch (error) {
-            const found = apiErrors(error);
-            setErrors(error.response?.status === 422 ? found : { password: ['Could not confirm your password. Please try again.'] });
+            setErrors(apiErrors(error));
+            setProblem(error.response?.status === 422 ? null : 'Could not confirm your password. Please try again.');
             setPassword('');
         }
     }
@@ -32,6 +34,12 @@ export default function ConfirmPassword() {
             <div className="mb-4 text-sm text-gray-600">
                 This is a secure area of the application. Please confirm your password before continuing.
             </div>
+
+            {problem && (
+                <div className="mb-4 font-medium text-sm text-red-600">
+                    {problem}
+                </div>
+            )}
 
             <form onSubmit={submit}>
                 <div>

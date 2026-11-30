@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiErrors } from '../../api/axios';
-import { sendVerificationEmail, updatePassword, updateProfile } from '../../api/auth';
+import { updatePassword, updateProfile } from '../../api/auth';
 import AdminFormPanel from '../../components/AdminFormPanel';
 import InputError from '../../components/InputError';
 import InputLabel from '../../components/InputLabel';
@@ -39,7 +39,7 @@ export default function ProfileEdit() {
     const [profileErrors, setProfileErrors] = useState({});
     const [passwords, setPasswords] = useState(NO_PASSWORDS);
     const [passwordErrors, setPasswordErrors] = useState({});
-    // the session status flag blade checked: profile-updated, password-updated or verification-link-sent.
+    // the session status flag blade checked: profile-updated or password-updated.
     // at is new on every save, so a second save restarts the 2 second timer
     const [status, setStatus] = useState({ flag: null, at: 0 });
 
@@ -55,6 +55,8 @@ export default function ProfileEdit() {
             setProfile({ name: body.data.name, email: body.data.email });
             setProfileErrors({});
             setPasswordErrors({});
+            // blade reloaded the page, which also emptied the password fields
+            setPasswords(NO_PASSWORDS);
             showStatus(body.status);
             // blade reloaded the page, so the name field had autofocus again
             nameInput.current.focus();
@@ -62,6 +64,7 @@ export default function ProfileEdit() {
             if (error.response?.status === 422) {
                 setProfileErrors(apiErrors(error));
                 setPasswordErrors({});
+                setPasswords(NO_PASSWORDS);
                 showStatus(null);
                 nameInput.current.focus();
                 // the profile errors were in blade's default error bag, which showed the toast
@@ -93,16 +96,6 @@ export default function ProfileEdit() {
         }
         // blade never refilled password fields
         setPasswords(NO_PASSWORDS);
-    }
-
-    async function resendVerification(event) {
-        event.preventDefault();
-        try {
-            const body = await sendVerificationEmail();
-            showStatus(body.status);
-        } catch {
-            showFlash('error', 'Could not send the email. Please try again.');
-        }
     }
 
     function logOut(event) {
@@ -146,8 +139,6 @@ export default function ProfileEdit() {
                                 </p>
                             </header>
 
-                            <form id="send-verification" onSubmit={resendVerification}></form>
-
                             <form onSubmit={saveProfile} className="mt-6 space-y-6">
                                 {/* blade's hidden @csrf and @method inputs came first, so space-y-6 gave this field a top margin too */}
                                 <div className="mt-6">
@@ -160,24 +151,6 @@ export default function ProfileEdit() {
                                     <InputLabel htmlFor="email">Email</InputLabel>
                                     <TextInput id="email" name="email" type="email" className="mt-1 block w-full" value={profile.email} onChange={changeProfile} required autoComplete="username" />
                                     <InputError className="mt-2" messages={profileErrors.email} />
-
-                                    {!user.email_verified && (
-                                        <div>
-                                            <p className="text-sm mt-2 text-gray-800">
-                                                Your email address is unverified.{' '}
-
-                                                <button form="send-verification" className="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                                                    Click here to re-send the verification email.
-                                                </button>
-                                            </p>
-
-                                            {status.flag === 'verification-link-sent' && (
-                                                <p className="mt-2 font-medium text-sm text-green-600">
-                                                    A new verification link has been sent to your email address.
-                                                </p>
-                                            )}
-                                        </div>
-                                    )}
                                 </div>
 
                                 <div className="flex items-center gap-4">

@@ -17,6 +17,8 @@ export default function Login() {
     // the reset password page sends its "password has been reset" text here
     const location = useLocation();
     const [status, setStatus] = useState(location.state?.status ?? null);
+    // the guest layout has no toast, so a failure that is not a 422 shows as a red line
+    const [problem, setProblem] = useState(null);
     const emailInput = useRef(null);
 
     function change(event) {
@@ -30,7 +32,8 @@ export default function Login() {
         } catch (error) {
             // blade came back with the email kept, the password empty and the email focused
             setErrors(apiErrors(error));
-            setStatus(error.response?.status === 422 ? null : 'Could not log in. Please try again.');
+            setStatus(null);
+            setProblem(error.response?.status === 422 ? null : 'Could not log in. Please try again.');
             setForm({ ...form, password: '' });
             emailInput.current.focus();
         }
@@ -39,6 +42,12 @@ export default function Login() {
     return (
         <GuestLayout>
             <AuthSessionStatus className="mb-4" status={status} />
+
+            {problem && (
+                <div className="mb-4 font-medium text-sm text-red-600">
+                    {problem}
+                </div>
+            )}
 
             <form onSubmit={submit}>
                 <div>

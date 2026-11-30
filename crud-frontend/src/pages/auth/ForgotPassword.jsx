@@ -13,17 +13,23 @@ export default function ForgotPassword() {
     const [email, setEmail] = useState('');
     const [errors, setErrors] = useState({});
     const [status, setStatus] = useState(null);
+    // the guest layout has no toast, so a failure that is not a 422 shows as a red line
+    const [problem, setProblem] = useState(null);
 
     async function submit(event) {
         event.preventDefault();
         try {
             const body = await sendResetLink({ email });
             // laravel's own "We have emailed your password reset link." text
+            // breeze did not keep the typed email after a success
+            setEmail('');
             setErrors({});
+            setProblem(null);
             setStatus(body.message);
         } catch (error) {
             setErrors(apiErrors(error));
-            setStatus(error.response?.status === 422 ? null : 'Could not send the link. Please try again.');
+            setStatus(null);
+            setProblem(error.response?.status === 422 ? null : 'Could not send the link. Please try again.');
         }
     }
 
@@ -34,6 +40,12 @@ export default function ForgotPassword() {
             </div>
 
             <AuthSessionStatus className="mb-4" status={status} />
+
+            {problem && (
+                <div className="mb-4 font-medium text-sm text-red-600">
+                    {problem}
+                </div>
+            )}
 
             <form onSubmit={submit}>
                 <div>

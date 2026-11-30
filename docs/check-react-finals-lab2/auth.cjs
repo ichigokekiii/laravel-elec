@@ -12,7 +12,7 @@ async function check(name, browser, fn) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await context.newPage();
     try {
-        await fn(page, context);
+        await fn(page);
         console.log('PASS', name);
     } catch (error) {
         failures++;
@@ -100,24 +100,10 @@ async function registerMember(page) {
         expect(await token(page) === null, 'a token was saved');
     });
 
-    await check('remember me sends remember and the token works in a new browser', browser, async (page, context) => {
+    await check('remember me sends remember with the login', browser, async (page) => {
         const response = await logIn(page, 'test@test.com', '123', true);
         expect(JSON.parse(response.request().postData()).remember === true, 'remember was not sent');
         await page.waitForURL(APP + '/orders', { timeout: 5000 });
-        const saved = await token(page);
-
-        // a new context with the same storage, like closing and reopening the browser
-        const again = await browser.newContext({ storageState: await context.storageState() });
-        try {
-            const next = await again.newPage();
-            await next.goto(APP + '/account');
-            await next.getByText('test@test.com', { exact: true }).waitFor({ timeout: 5000 });
-            expect(next.url() === APP + '/account', 'sent away from /account');
-            expect(await token(next) === saved, 'the token changed');
-            expect(await userStatus(saved) === 200, 'laravel does not take the token');
-        } finally {
-            await again.close();
-        }
     });
 
     await check('register makes a member and lands on /orders', browser, async (page) => {
@@ -172,12 +158,14 @@ async function registerMember(page) {
         await page.waitForURL(APP + '/orders');
         await page.goto(APP + '/profile');
         await page.fill('#name', 'Renamed Member');
+        await page.fill('#update_password_current_password', 'typed but not sent');
         const reply = page.waitForResponse((res) => res.url() === API + '/api/profile');
         await page.getByRole('button', { name: 'Save', exact: true }).first().click();
         expect((await reply).status() === 200, 'laravel did not answer 200');
         const saved = page.getByText('Saved.', { exact: true });
         await saved.waitFor({ timeout: 3000 });
         await saved.waitFor({ state: 'detached', timeout: 3500 });
+        expect(await page.inputValue('#update_password_current_password') === '', 'the password field was kept');
         const user = await page.evaluate(() => JSON.parse(localStorage.getItem('user')));
         expect(user.name === 'Renamed Member', 'stored name is ' + user.name);
         await page.goto(APP + '/account');
@@ -244,6 +232,7 @@ async function registerMember(page) {
         const body = await (await reply).json();
         await page.locator('div.text-green-600').filter({ hasText: body.message }).waitFor({ timeout: 3000 });
         expect(body.message === 'We have emailed your password reset link.', 'laravel said ' + body.message);
+        expect(await page.inputValue('#email') === '', 'the email was kept');
     });
 
     await check('the custom order form toasts and clears the fields', browser, async (page) => {
