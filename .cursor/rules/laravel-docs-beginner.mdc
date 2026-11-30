@@ -18,7 +18,7 @@ This app is **Laravel 11** (`petal-express/composer.json`). Prefer docs concepts
 ## Beginner style (required)
 
 - Thin controllers, plain comments, short methods
-- Blade + Breeze only. No React in this lab app
+- Laravel is a JSON API only (`petal-express`, Sanctum tokens). Pages are React in `crud-frontend` (Vite, Axios, React Router). No Blade pages
 - Prefer `php artisan make:*` from the docs
 - No Spatie Permission or other role packages. Use a simple `users.role` column + middleware
 - Eloquent for the graded CRUD path (`Post::all()`, `Post::create([...])`). Query Builder only as oral-defense comparison, not the main path

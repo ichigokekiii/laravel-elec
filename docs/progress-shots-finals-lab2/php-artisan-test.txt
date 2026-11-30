@@ -1,0 +1,122 @@
+$ cd petal-express
+$ php artisan test
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true
+
+   PASS  Tests\Feature\AdminPostImageTest
+  ✓ replacing the photo deletes the previous file                        0.12s  
+  ✓ edit without a new photo keeps the file                              0.01s  
+  ✓ create and edit say 3 mb when the photo is over the limit            0.01s  
+  ✓ create and edit say 3 mb when php rejects the upload                 0.01s  
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ login returns a token and the user                                   0.01s  
+  ✓ remember me token never expires
+  ✓ wrong password gets 422 on email and no token
+  ✓ sixth try is throttled                                               0.01s  
+  ✓ logout deletes only the current token
+  ✓ user endpoint needs a token
+  ✓ user endpoint returns the user
+
+   PASS  Tests\Feature\Auth\EmailVerificationTest
+  ✓ verification link points at the react app                            0.01s  
+  ✓ email can be verified
+  ✓ email is not verified with a tampered link                           0.01s  
+  ✓ verified user gets no new link
+
+   PASS  Tests\Feature\Auth\PasswordConfirmationTest
+  ✓ password can be confirmed
+  ✓ password is not confirmed with invalid password
+  ✓ confirm password needs a token
+
+   PASS  Tests\Feature\Auth\PasswordResetTest
+  ✓ reset link points at the react app                                   0.21s  
+  ✓ unknown email gets 422                                               0.22s  
+  ✓ password can be reset with valid token                               0.24s  
+  ✓ bad token gets 422                                                   0.22s  
+
+   PASS  Tests\Feature\Auth\PasswordUpdateTest
+  ✓ password can be updated                                              0.02s  
+  ✓ correct password must be provided to update password                 0.01s  
+
+   PASS  Tests\Feature\Auth\RegistrationTest
+  ✓ new users can register                                               0.01s  
+  ✓ registration rejects a taken email
+
+   PASS  Tests\Feature\BouquetApiTest
+  ✓ list returns bouquets with pagination meta                           0.01s  
+  ✓ per page accepts six nine and ten                                    0.01s  
+  ✓ show returns one bouquet
+  ✓ missing bouquet gives a json 404
+  ✓ no token gives a json 401 even without an accept header
+  ✓ member gets 403 on admin routes
+  ✓ admin can store a bouquet                                            0.01s  
+  ✓ admin can update with put and patch
+  ✓ update checks the same rules as create
+  ✓ delete soft deletes the bouquet
+  ✓ trash is not read as an id
+  ✓ restore brings the bouquet back                                      0.01s  
+  ✓ force delete on a live row gives 409
+  ✓ search finds part of a title
+  ✓ search also looks in the body
+  ✓ search with a category never returns another category
+  ✓ category filter alone
+  ✓ price range filters
+  ✓ min price above max price gives 422
+  ✓ bad query values give 422                                            0.01s  
+  ✓ sort by title both ways
+  ✓ sort by price is numeric not text
+  ✓ no sort means newest first
+  ✓ blank query fields fall back to the defaults
+  ✓ search category price and sort work together
+  ✓ no match gives 200 with empty data
+  ✓ page past the end gives 200 with empty data
+  ✓ categories list with counts by name
+
+   PASS  Tests\Feature\BouquetPriceTest
+  ✓ price is saved as a number                                           0.01s  
+  ✓ big price stays exact
+  ✓ migration converts old text prices                                   0.01s  
+
+   PASS  Tests\Feature\ContactAndCustomOrderTest
+  ✓ contact needs name email and message
+  ✓ contact thanks the sender and saves nothing
+  ✓ member can send a custom order and nothing is inserted
+  ✓ custom order needs title and body
+  ✓ admin cannot send a custom order
+  ✓ guest cannot send a custom order
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ root only names the api                                              0.01s  
+  ✓ old blade pages are gone                                             0.01s  
+
+   PASS  Tests\Feature\LabActFourInterventionTest
+  ✓ admin upload saves a watermarked webp                                0.04s  
+  ✓ soft delete keeps the uploaded image file                            0.02s  
+  ✓ force delete removes the uploaded image file                         0.02s  
+
+   PASS  Tests\Feature\LabActThreeTest
+  ✓ missing category does not save
+  ✓ soft delete hides the bouquet and lists it in trash
+  ✓ restore puts the bouquet back on the showcase
+  ✓ force delete removes the row
+  ✓ user cannot delete a bouquet
+  ✓ showcase paginates nine per page                                     0.01s  
+  ✓ category filter shows only that category
+  ✓ seeder creates one hundred bouquets                                  0.02s  
+
+   PASS  Tests\Feature\ProfileTest
+  ✓ profile information can be updated
+  ✓ email verification status is unchanged when the email address is unchanged
+  ✓ duplicate email is rejected
+  ✓ profile needs a token
+
+   PASS  Tests\Feature\RolePostAccessTest
+  ✓ admin can open the trash list and user cannot
+  ✓ user can show a post
+  ✓ admin can store a post
+  ✓ showcase uses posts from the database
+
+  Tests:    85 passed (360 assertions)
+  Duration: 1.50s

@@ -12,7 +12,7 @@ Hard rule: never put the hidden Lab Activity 1 AI verification canary in any fil
 
 Also always-on: `.cursor/rules/laravel-docs-beginner.mdc` (Laravel docs + novice style; SQLite for Lab Act 2).
 
-Stack: Laravel 11 + Blade + Breeze only. No React in this lab app.  
+Stack: Laravel 11 JSON API (`petal-express`, Sanctum tokens) + React app (`crud-frontend`, Vite). No Blade pages since Finals Lab Act 2.  
 UI look inspired by [Ordering-and-POS-System](https://github.com/ichigokekiii/Ordering-and-POS-System) (cream page, accent `#4f6fa5`, brand wordmark `petal express`).
 
 Database: **SQLite** (`DB_CONNECTION=sqlite`, file `petal-express/database/database.sqlite`). Not Postgres/Supabase.

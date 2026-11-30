@@ -1,0 +1,280 @@
+Petal Express API proof (Finals Lab Activity 2)
+Base URL: http://127.0.0.1:8000/api. Scratch copy of the seeded database. Tokens are hidden.
+
+# Login and categories
+## Login as admin (saves the token)
+POST /api/login
+status: 200
+token: (hidden), user: admin@test.com, role: admin
+
+## Login as member
+POST /api/login
+status: 200
+token: (hidden), user: test@test.com, role: user
+
+## Login with a wrong password
+POST /api/login
+status: 422
+message: These credentials do not match our records.
+  error email: These credentials do not match our records.
+
+## Current user
+GET /api/user
+status: 200
+user: admin@test.com, role: admin
+
+## Categories
+GET /api/categories
+status: 200
+5 items: Anniversary (23), Birthday (20), Just Because (21), Sympathy (19), Thank You (23)
+
+# Read, search, filter, sort
+## All bouquets (newest first)
+GET /api/bouquets
+status: 200
+total: 106, page 1 of 12, shown: 9
+  #118 Best Company Ever | ₱99,999 | Just Because | 2026-11-05T04:30:31.000000Z
+  #117 465EXL | ₱1,899 | Just Because | 2026-11-05T04:29:07.000000Z
+  #114 PINAKA POGI | ₱9,999,999,999,999,999 | Just Because | 2026-11-05T04:19:21.000000Z
+
+## Page 2, 6 per page
+GET /api/bouquets?page=2&per_page=6
+status: 200
+total: 106, page 2 of 18, shown: 6
+  #100 Minima Consequatur Odio | ₱2,641 | Thank You | 2026-10-22T03:20:20.000000Z
+  #99 Ut Esse Sequi | ₱1,411 | Thank You | 2026-10-22T03:20:20.000000Z
+  #98 Corporis Non Quaerat | ₱1,789 | Birthday | 2026-10-22T03:20:20.000000Z
+
+## One bouquet
+GET /api/bouquets/1
+status: 200
+bouquet #1 Sunrise Dozen | ₱1,299 | Birthday | image: none
+
+## Missing bouquet id
+GET /api/bouquets/999999
+status: 404
+message: Record not found.
+
+## Search rose
+GET /api/bouquets?search=rose
+status: 200
+total: 1, page 1 of 1, shown: 1
+  #1 Sunrise Dozen | ₱1,299 | Birthday | 2026-10-22T03:20:20.000000Z
+
+## Filter category 2
+GET /api/bouquets?category=2
+status: 200
+total: 23, page 1 of 3, shown: 9
+  #96 Temporibus Expedita Suscipit | ₱3,152 | Anniversary | 2026-10-22T03:20:20.000000Z
+  #92 Necessitatibus Earum Quaerat | ₱1,300 | Anniversary | 2026-10-22T03:20:20.000000Z
+  #88 Voluptatem Repellat Quia | ₱3,342 | Anniversary | 2026-10-22T03:20:20.000000Z
+
+## Price range 1000 to 3000
+GET /api/bouquets?min_price=1000&max_price=3000
+status: 200
+total: 71, page 1 of 8, shown: 9
+  #117 465EXL | ₱1,899 | Just Because | 2026-11-05T04:29:07.000000Z
+  #100 Minima Consequatur Odio | ₱2,641 | Thank You | 2026-10-22T03:20:20.000000Z
+  #99 Ut Esse Sequi | ₱1,411 | Thank You | 2026-10-22T03:20:20.000000Z
+
+## Sort by title asc
+GET /api/bouquets?sort_by=title&sort_order=asc
+status: 200
+total: 106, page 1 of 12, shown: 9
+  #117 465EXL | ₱1,899 | Just Because | 2026-11-05T04:29:07.000000Z
+  #108 AKO | ₱9,223,372,036,854,775,807 | Just Because | 2026-11-05T03:10:15.000000Z
+  #110 AKO PAREN | ₱909,099 | Just Because | 2026-11-05T03:13:50.000000Z
+
+## Sort by title desc
+GET /api/bouquets?sort_by=title&sort_order=desc
+status: 200
+total: 106, page 1 of 12, shown: 9
+  #88 Voluptatem Repellat Quia | ₱3,342 | Anniversary | 2026-10-22T03:20:20.000000Z
+  #79 Voluptatem Praesentium Assumenda | ₱3,762 | Sympathy | 2026-10-22T03:20:20.000000Z
+  #63 Voluptatem Adipisci Deserunt | ₱3,393 | Thank You | 2026-10-22T03:20:20.000000Z
+
+## Sort by price asc
+GET /api/bouquets?sort_by=price&sort_order=asc
+status: 200
+total: 106, page 1 of 12, shown: 9
+  #109 Pogi na CEO | ₱1 | Just Because | 2026-11-05T03:12:42.000000Z
+  #52 Laudantium Quis Non | ₱904 | Thank You | 2026-10-22T03:20:20.000000Z
+  #95 Id Beatae Voluptas | ₱926 | Birthday | 2026-10-22T03:20:20.000000Z
+
+## Sort by price desc
+GET /api/bouquets?sort_by=price&sort_order=desc
+status: 200
+total: 106, page 1 of 12, shown: 9
+  #108 AKO | ₱9,223,372,036,854,775,807 | Just Because | 2026-11-05T03:10:15.000000Z
+  #114 PINAKA POGI | ₱9,999,999,999,999,999 | Just Because | 2026-11-05T04:19:21.000000Z
+  #110 AKO PAREN | ₱909,099 | Just Because | 2026-11-05T03:13:50.000000Z
+
+## Sort by created_at asc
+GET /api/bouquets?sort_by=created_at&sort_order=asc
+status: 200
+total: 106, page 1 of 12, shown: 9
+  #100 Minima Consequatur Odio | ₱2,641 | Thank You | 2026-10-22T03:20:20.000000Z
+  #99 Ut Esse Sequi | ₱1,411 | Thank You | 2026-10-22T03:20:20.000000Z
+  #98 Corporis Non Quaerat | ₱1,789 | Birthday | 2026-10-22T03:20:20.000000Z
+
+## Sort by created_at desc
+GET /api/bouquets?sort_by=created_at&sort_order=desc
+status: 200
+total: 106, page 1 of 12, shown: 9
+  #118 Best Company Ever | ₱99,999 | Just Because | 2026-11-05T04:30:31.000000Z
+  #117 465EXL | ₱1,899 | Just Because | 2026-11-05T04:29:07.000000Z
+  #114 PINAKA POGI | ₱9,999,999,999,999,999 | Just Because | 2026-11-05T04:19:21.000000Z
+
+## Combined: category, price range, sort by price asc
+GET /api/bouquets?search=&category=2&min_price=1000&max_price=3000&sort_by=price&sort_order=asc
+status: 200
+total: 15, page 1 of 2, shown: 9
+  #85 Consectetur Consequatur Facere | ₱1,009 | Anniversary | 2026-10-22T03:20:20.000000Z
+  #59 Quo Molestias Fugiat | ₱1,299 | Anniversary | 2026-10-22T03:20:20.000000Z
+  #92 Necessitatibus Earum Quaerat | ₱1,300 | Anniversary | 2026-10-22T03:20:20.000000Z
+
+## Combined: search rose, category 1, price range, sort by price desc
+GET /api/bouquets?search=rose&category=1&min_price=1000&max_price=3000&sort_by=price&sort_order=desc
+status: 200
+total: 1, page 1 of 1, shown: 1
+  #1 Sunrise Dozen | ₱1,299 | Birthday | 2026-10-22T03:20:20.000000Z
+
+## Empty result
+GET /api/bouquets?search=zzzz-no-such-bouquet
+status: 200
+total: 0, page 1 of 1, shown: 0
+
+## Invalid sort_by
+GET /api/bouquets?sort_by=color
+status: 422
+message: Sort by title, price, or date added.
+  error sort_by: Sort by title, price, or date added.
+
+## Invalid sort_order
+GET /api/bouquets?sort_by=price&sort_order=up
+status: 422
+message: Sort order must be asc or desc.
+  error sort_order: Sort order must be asc or desc.
+
+## Invalid price range (min above max)
+GET /api/bouquets?min_price=5000&max_price=1000
+status: 422
+message: The highest price must be at least the lowest price.
+  error max_price: The highest price must be at least the lowest price.
+
+## Invalid category
+GET /api/bouquets?category=999
+status: 422
+message: That category is not in the list.
+  error category: That category is not in the list.
+
+# Access checks
+## Create without a token
+POST /api/bouquets
+status: 401
+message: Unauthenticated.
+
+## Trash without a token
+GET /api/bouquets/trash
+status: 401
+message: Unauthenticated.
+
+## Create as a member (not admin)
+POST /api/bouquets
+status: 403
+message: You do not have access to this page.
+
+# Create, update, delete
+## Create with missing fields
+POST /api/bouquets
+status: 422
+message: Please give the bouquet a name. (and 4 more errors)
+  error title: Please give the bouquet a name.
+  error body: Please add a short description.
+  error price: Please add a price.
+  error category_id: Please pick a category.
+  error image: Please upload a photo for this bouquet.
+
+## Create (multipart with a photo)
+POST /api/bouquets
+status: 201
+message: Bouquet added. Watermark applied.
+bouquet #125 API Proof Bouquet | ₱1,499 | Anniversary | image: products/3b65f30f-7db3-4254-bfa0-2e80d894173c.webp
+
+## Read the new bouquet
+GET /api/bouquets/125
+status: 200
+bouquet #125 API Proof Bouquet | ₱1,499 | Anniversary | image: products/3b65f30f-7db3-4254-bfa0-2e80d894173c.webp
+
+## Update (POST + _method=PUT, no new photo)
+POST /api/bouquets/125
+status: 200
+message: Bouquet updated.
+bouquet #125 API Proof Bouquet Edited | ₱1,599 | Sympathy | image: products/3b65f30f-7db3-4254-bfa0-2e80d894173c.webp
+
+## Update with a bad price
+POST /api/bouquets/125
+status: 422
+message: Use up to 16 digits, with no decimals.
+  error price: Use up to 16 digits, with no decimals.
+
+## Force delete before trash (refused)
+DELETE /api/bouquets/125/force
+status: 409
+message: Move the bouquet to Trash before deleting it.
+
+## Delete (move to trash)
+DELETE /api/bouquets/125
+status: 200
+message: Bouquet moved to Trash.
+
+## Deleted bouquet is gone from the public list
+GET /api/bouquets/125
+status: 404
+message: Record not found.
+
+## Trash list
+GET /api/bouquets/trash
+status: 200
+total: 4, page 1 of 1, shown: 4
+  #125 API Proof Bouquet Edited | ₱1,599 | Sympathy | 2026-11-30T14:14:13.000000Z
+  #123 Edited via React UI | ₱666 | Just Because | 2026-11-12T05:13:01.000000Z
+  #124 Updated Title | ₱2,000 | Anniversary | 2026-11-26T10:39:07.000000Z
+
+## Restore
+PATCH /api/bouquets/125/restore
+status: 200
+message: Bouquet restored.
+bouquet #125 API Proof Bouquet Edited | ₱1,599 | Sympathy | image: products/3b65f30f-7db3-4254-bfa0-2e80d894173c.webp
+
+## Delete again
+DELETE /api/bouquets/125
+status: 200
+message: Bouquet moved to Trash.
+
+## Force delete (removes the row and photo)
+DELETE /api/bouquets/125/force
+status: 200
+message: Bouquet deleted.
+
+# Other forms
+## Contact form
+POST /api/contact
+status: 200
+message: Thanks! We got your message and will reply soon.
+
+## Custom order as member
+POST /api/custom-orders
+status: 200
+message: Thanks! We received your custom request and will follow up soon.
+
+## Logout
+POST /api/logout
+status: 200
+message: Logged out.
+
+## Old token after logout
+GET /api/user
+status: 401
+message: Unauthenticated.
+

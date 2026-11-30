@@ -21,5 +21,12 @@ This folder is the main docs home for Petal Express lab write-ups.
 | `capture-progress-finals-lab1.cjs` / `make-terminal-shots-finals-lab1.py` / `build-progress-pdf-finals-lab1.py` | Rebuild Finals Lab Act 1 submit PDF |
 | `build-how-it-works-pdf-finals-lab1.py` | Rebuild the how-an-upload-is-saved PDF |
 | `capture-manual-finals-lab1.cjs` / `make-terminal-shots-manual-finals-lab1.py` / `build-instruction-pdf-finals-lab1.py` | Rebuild Finals Lab Act 1 instruction PDF |
+| [`../README.md`](../README.md) | Finals Lab Act 2 setup, endpoints, query parameters and screenshot list |
+| [`postman/petal-express.postman_collection.json`](postman/petal-express.postman_collection.json) | Finals Lab Act 2 Postman collection (every endpoint and query case) |
+| `run-api-proof-finals-lab2.sh` | Runs the Postman requests with curl on a scratch database, writes `progress-shots-finals-lab2/api-proof.txt` |
+| `capture-progress-finals-lab2.cjs` | Takes the Finals Lab Act 2 React screenshots and the `php artisan test` shot into `progress-shots-finals-lab2/` |
+| `build-zip-finals-lab2.sh` | Builds and checks the Finals Lab Act 2 submission zip |
+| `check-react-finals-lab2.cjs` / `check-react-finals-lab2/` | Browser checks for the React app |
+| `capture-parity-finals-lab2.cjs` / `compare-parity-finals-lab2.py` / [`parity-finals-lab2/`](parity-finals-lab2/README.md) | Blade and React parity screenshots |
 
-App code stays in `../petal-express/`.
+App code stays in `../petal-express/` (Laravel API) and `../crud-frontend/` (React app).
