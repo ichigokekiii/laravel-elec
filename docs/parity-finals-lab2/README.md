@@ -19,7 +19,13 @@ node docs/capture-parity-finals-lab2.cjs http://127.0.0.1:8000 docs/parity-final
 
 `--no-reload` matters. Without it `artisan serve` drops the `DB_DATABASE` override and the server uses the live database.
 
-The third argument is optional. Without it the two alt states are skipped.
+The third argument is optional. Without it the two alt states are skipped, and compare then fails on their 4 missing files.
+
+To rebuild the alt copy: copy `parity-base.sqlite` to `parity-alt.sqlite`, then run on the copy only:
+
+```bash
+sqlite3 parity-alt.sqlite "DELETE FROM showcase_flowers WHERE deleted_at IS NOT NULL; UPDATE users SET email_verified_at = NULL WHERE email = 'test@test.com';"
+```
 
 For React, point the script at the React app instead: `node docs/capture-parity-finals-lab2.cjs <reactUrl> docs/parity-finals-lab2/react [<reactAltUrl>]`. It logs in through the form at `/login` (inputs `#email` and `#password`, button "Log in") and finds clicks by visible text or role, so the same script runs on both.
 

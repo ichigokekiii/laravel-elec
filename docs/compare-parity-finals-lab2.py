@@ -25,6 +25,10 @@ def main():
         return 2
 
     left_dir, right_dir = Path(sys.argv[1]), Path(sys.argv[2])
+    # a typo in either folder name must not pass as 0/0
+    if not left_dir.is_dir() or not right_dir.is_dir():
+        print('FAIL: both folders must exist')
+        return 1
     left = {p.name for p in left_dir.glob('*.png')}
     right = {p.name for p in right_dir.glob('*.png')}
     failed = 0
@@ -51,6 +55,9 @@ def main():
             print(f'PASS {name}')
 
     total = len(left | right)
+    if total == 0:
+        print('FAIL: no screenshots found')
+        return 1
     print(f'{total - failed}/{total} pairs pass')
     return 1 if failed else 0
 
