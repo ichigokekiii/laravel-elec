@@ -14,7 +14,7 @@
                             · Added by {{ $post->user->name }}
                         @endif
                     </p>
-                    <p class="text-2xl font-semibold text-accent">{{ $post->price }}</p>
+                    <p class="text-2xl font-semibold text-accent">{{ $post->priceLabel() }}</p>
                     <p class="font-light leading-relaxed whitespace-pre-line text-gray-700">{{ $post->body }}</p>
                     <div class="flex flex-wrap gap-4 pt-2">
                         <a href="{{ route('bouquets.index') }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline">Browse showcase</a>

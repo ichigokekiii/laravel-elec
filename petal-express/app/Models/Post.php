@@ -45,12 +45,18 @@ class Post extends Model
         return $this->belongsTo(Category::class);
     }
 
-    // for admin forms: show digits only, not the stored ₱ string
-    public function priceForInput(): string
+    // price is a whole number so sql can sort and range filter it
+    protected function casts(): array
     {
-        $digits = preg_replace('/\D/', '', (string) $this->price);
+        return [
+            'price' => 'integer',
+        ];
+    }
 
-        return $digits !== '' ? $digits : '';
+    // what shoppers see, for example ₱1,299
+    public function priceLabel(): string
+    {
+        return '₱'.number_format((int) $this->price);
     }
 
     // uploaded webp in storage, or the packed gallery when image is empty

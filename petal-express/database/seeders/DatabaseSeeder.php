@@ -47,19 +47,19 @@ class DatabaseSeeder extends Seeder
         $showcase = [
             [
                 'title' => 'Sunrise Dozen',
-                'price' => '₱1,299',
+                'price' => 1299,
                 'body' => 'Warm roses and baby’s breath for morning deliveries around Metro Manila.',
                 'category' => 'Birthday',
             ],
             [
                 'title' => 'Petal Express Classic',
-                'price' => '₱1,899',
+                'price' => 1899,
                 'body' => 'Our signature mixed bouquet with seasonal blooms and a handwritten note card.',
                 'category' => 'Anniversary',
             ],
             [
                 'title' => 'Quiet Garden',
-                'price' => '₱2,450',
+                'price' => 2450,
                 'body' => 'Soft pastels and greenery for sympathy, thank-yous, and calm home corners.',
                 'category' => 'Sympathy',
             ],

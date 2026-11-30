@@ -35,7 +35,7 @@ class RolePostAccessTest extends TestCase
         $post = Post::create([
             'title' => 'Test bouquet note',
             'body' => 'Body text for the test post.',
-            'price' => '₱999',
+            'price' => 999,
             'user_id' => $admin->id,
         ]);
 
@@ -70,7 +70,7 @@ class RolePostAccessTest extends TestCase
 
         $this->assertDatabaseHas('showcase_flowers', [
             'title' => 'New admin post',
-            'price' => '₱1,500',
+            'price' => 1500,
             'user_id' => $admin->id,
         ]);
     }
@@ -82,7 +82,7 @@ class RolePostAccessTest extends TestCase
         Post::create([
             'title' => 'Sunrise Dozen',
             'body' => 'Warm roses for morning deliveries.',
-            'price' => '₱1,299',
+            'price' => 1299,
             'user_id' => $admin->id,
         ]);
 

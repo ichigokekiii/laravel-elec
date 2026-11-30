@@ -149,7 +149,7 @@ class LabActThreeTest extends TestCase
         return Post::create([
             'title' => $title,
             'body' => 'A test bouquet.',
-            'price' => '₱1,000',
+            'price' => 1000,
             'user_id' => $admin->id,
             'category_id' => $category->id,
         ]);

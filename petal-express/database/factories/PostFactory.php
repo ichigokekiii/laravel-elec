@@ -19,7 +19,7 @@ class PostFactory extends Factory
         return [
             'title' => ucwords(fake()->words(3, true)),
             'body' => fake()->sentence(12),
-            'price' => '₱'.number_format(fake()->numberBetween(899, 3999)),
+            'price' => fake()->numberBetween(899, 3999),
             'user_id' => User::factory(),
             // seeder creates the categories first, then this picks one
             'category_id' => Category::query()->inRandomOrder()->value('id'),

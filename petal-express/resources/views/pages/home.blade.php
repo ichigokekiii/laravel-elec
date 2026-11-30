@@ -55,7 +55,7 @@
                         :image="$item->displayImageUrl()"
                     >
                         <x-slot name="meta">{{ $item->category?->name ?? 'Collection' }}</x-slot>
-                        <x-slot name="subline">{{ $item->price }}</x-slot>
+                        <x-slot name="subline">{{ $item->priceLabel() }}</x-slot>
                     </x-showcase-list-item>
                 @endforeach
             </ul>

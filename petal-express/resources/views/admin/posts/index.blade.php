@@ -27,7 +27,7 @@
                                     <x-admin-photo-thumb :src="$post->displayImageUrl()" :title="$post->title" />
                                     <div class="min-w-0">
                                         <p class="font-playfair text-base sm:text-lg font-semibold truncate">{{ $post->title }}</p>
-                                        <p class="text-sm text-accent font-semibold">{{ $post->price }}</p>
+                                        <p class="text-sm text-accent font-semibold">{{ $post->priceLabel() }}</p>
                                         <p class="text-sm text-gray-600">
                                             {{ $post->category?->name ?? 'No category' }}
                                             @if ($post->user)

@@ -34,7 +34,7 @@ class PostRequest extends FormRequest
         ];
     }
 
-    // admin types digits only; we store ₱1,299 in the database
+    // admin types digits only; the model formats ₱1,299 for display
     protected function prepareForValidation(): void
     {
         if (! $this->has('price')) {
@@ -43,22 +43,6 @@ class PostRequest extends FormRequest
 
         $raw = trim((string) $this->input('price'));
         $this->merge(['price' => $raw]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function validated($key = null, $default = null): mixed
-    {
-        $data = parent::validated($key, $default);
-
-        if ($key !== null) {
-            return $data;
-        }
-
-        $data['price'] = '₱'.number_format((int) $data['price']);
-
-        return $data;
     }
 
     /**

@@ -19,7 +19,7 @@
                     :image="$bouquet->displayImageUrl()"
                 >
                     <x-slot name="meta">{{ $bouquet->category?->name ?? 'Collection' }}</x-slot>
-                    <x-slot name="subline">{{ $bouquet->price }}</x-slot>
+                    <x-slot name="subline">{{ $bouquet->priceLabel() }}</x-slot>
                 </x-showcase-list-item>
             @endforeach
         </ul>
