@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { setUnauthorizedHandler } from '../api/axios';
 import { fetchUser, loginUser, logoutUser, registerUser } from '../api/auth';
 
@@ -16,6 +17,7 @@ function readStoredUser() {
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(() => (localStorage.getItem('token') ? readStoredUser() : null));
     const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('token')));
+    const navigate = useNavigate();
 
     function saveSession(token, newUser) {
         localStorage.setItem('token', token);
@@ -48,7 +50,10 @@ export function AuthProvider({ children }) {
         return body.user;
     }
 
+    // breeze sent you home after logging out. leave the page first,
+    // or RequireAuth sees no user and sends you to /login instead
     async function logout() {
+        navigate('/');
         try {
             await logoutUser();
         } catch {

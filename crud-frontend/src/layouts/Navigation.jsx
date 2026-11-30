@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Dropdown from '../components/Dropdown';
 import DropdownLink from '../components/DropdownLink';
 import { useAuth } from '../context/AuthContext';
@@ -8,18 +8,11 @@ import { useAuth } from '../context/AuthContext';
 export default function Navigation() {
     const { user, logout } = useAuth();
     const { pathname } = useLocation();
-    const navigate = useNavigate();
     const [open, setOpen] = useState(false);
 
     // same as request()->routeIs(...) in blade
     function linkClass(active) {
         return active ? 'text-accent' : 'hover:text-accent';
-    }
-
-    // breeze sent you home after logging out. leave first, or RequireAuth sends you to /login
-    async function handleLogout() {
-        navigate('/');
-        await logout();
     }
 
     return (
@@ -62,8 +55,8 @@ export default function Navigation() {
                             )}
                         >
                             <DropdownLink to="/profile">Profile</DropdownLink>
-                            <form onSubmit={(event) => { event.preventDefault(); handleLogout(); }}>
-                                <DropdownLink to="/logout" onClick={handleLogout}>
+                            <form onSubmit={(event) => { event.preventDefault(); logout(); }}>
+                                <DropdownLink to="/logout" onClick={logout}>
                                     Log Out
                                 </DropdownLink>
                             </form>
@@ -84,7 +77,7 @@ export default function Navigation() {
                         <Link to="/posts/submit" className="block px-4 py-3 min-h-11 text-sm text-gray-700">Custom order</Link>
                     )}
                     <Link to="/profile" className="block px-4 py-3 min-h-11 text-sm text-gray-700">Profile</Link>
-                    <form onSubmit={(event) => { event.preventDefault(); handleLogout(); }}>
+                    <form onSubmit={(event) => { event.preventDefault(); logout(); }}>
                         <button type="submit" className="block w-full text-left px-4 py-3 min-h-11 text-sm text-gray-700">Log Out</button>
                     </form>
                 </div>

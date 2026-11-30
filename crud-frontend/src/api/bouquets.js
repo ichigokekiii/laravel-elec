@@ -19,7 +19,7 @@ export async function createBouquet(formData) {
 
 // php cannot read files from a real PUT, so post and let laravel treat it as PUT
 export async function updateBouquet(id, formData) {
-    formData.append('_method', 'PUT');
+    formData.set('_method', 'PUT');
     const response = await api.post(`/bouquets/${id}`, formData);
     return response.data;
 }

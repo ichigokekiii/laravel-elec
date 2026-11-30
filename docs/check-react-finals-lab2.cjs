@@ -2,7 +2,7 @@
 // a dead api, and the login redirects.
 // usage: node docs/check-react-finals-lab2.cjs
 // it starts laravel on 8000 (a scratch copy of react-base.sqlite) and vite on 5173,
-// or reuses them when something already listens there. exits 1 on any failure.
+// and refuses to run when either port is already taken. exits 1 on any failure.
 const path = require('path');
 const fs = require('fs');
 const net = require('net');
@@ -40,33 +40,32 @@ async function waitForPort(port, name) {
     throw new Error(`${name} did not start on port ${port}`);
 }
 
-// a fresh scratch database each run, never the live one
+// a fresh scratch database each run, never the live one.
+// a server already on 8000 might use the live database, so refuse instead of reusing it
 async function startServers() {
-    if (await portOpen(8000)) {
-        console.log('reusing the server on 8000');
-    } else {
-        const db = path.join(sdd, 'react-check.sqlite');
-        fs.copyFileSync(path.join(sdd, 'react-base.sqlite'), db);
-        // --no-reload, or artisan serve drops the DB_DATABASE override
-        children.push(spawn('php', ['artisan', 'serve', '--no-reload', '--host=127.0.0.1', '--port=8000'], {
-            cwd: path.join(root, 'petal-express'),
-            env: { ...process.env, DB_DATABASE: db, SESSION_DRIVER: 'array', CACHE_STORE: 'array' },
-            stdio: 'ignore',
-            detached: true,
-        }));
-        await waitForPort(8000, 'laravel');
+    for (const [port, name] of [[8000, 'laravel'], [5173, 'vite']]) {
+        if (await portOpen(port)) {
+            throw new Error(`port ${port} is already in use. stop that server first, this script starts its own ${name}`);
+        }
     }
 
-    if (await portOpen(5173)) {
-        console.log('reusing the server on 5173');
-    } else {
-        children.push(spawn('npx', ['vite'], {
-            cwd: path.join(root, 'crud-frontend'),
-            stdio: 'ignore',
-            detached: true,
-        }));
-        await waitForPort(5173, 'vite');
-    }
+    const db = path.join(sdd, 'react-check.sqlite');
+    fs.copyFileSync(path.join(sdd, 'react-base.sqlite'), db);
+    // --no-reload, or artisan serve drops the DB_DATABASE override
+    children.push(spawn('php', ['artisan', 'serve', '--no-reload', '--host=127.0.0.1', '--port=8000'], {
+        cwd: path.join(root, 'petal-express'),
+        env: { ...process.env, DB_DATABASE: db, SESSION_DRIVER: 'array', CACHE_STORE: 'array' },
+        stdio: 'ignore',
+        detached: true,
+    }));
+    await waitForPort(8000, 'laravel');
+
+    children.push(spawn('npx', ['vite'], {
+        cwd: path.join(root, 'crud-frontend'),
+        stdio: 'ignore',
+        detached: true,
+    }));
+    await waitForPort(5173, 'vite');
 }
 
 // each server runs in its own process group, so its php workers stop too
@@ -261,7 +260,7 @@ async function rowTitles(page) {
     console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILED`);
     process.exit(failures === 0 ? 0 : 1);
 })().catch((error) => {
-    console.error(error);
+    console.error(error.message);
     stopServers();
     process.exit(1);
 });
