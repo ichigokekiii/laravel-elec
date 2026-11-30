@@ -1,6 +1,8 @@
 # Parity screenshots (Finals Lab Activity 2)
 
-`blade/` holds the Blade site as it looked before the React move. The React app must match it pixel for pixel.
+`blade/` holds the Blade site as it looked before the React move. The React app must match it pixel for pixel. `react/` holds the React shots that matched all 79 with 0 differing pixels, just before the Blade pages were deleted.
+
+The Blade pages, Laravel's Vite and `petal-express/node_modules` are gone now, so `blade/` cannot be captured again. Keep it as is. The capture script loads Playwright from `crud-frontend/node_modules`. The steps below are how `blade/` was made.
 
 ## Capture
 
