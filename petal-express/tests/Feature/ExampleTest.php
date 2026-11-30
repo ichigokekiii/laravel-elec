@@ -2,19 +2,21 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    use RefreshDatabase;
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_root_only_names_the_api(): void
     {
-        $response = $this->getJson('/api/bouquets');
+        $this->get('/')
+            ->assertOk()
+            ->assertExactJson(['message' => 'Petal Express API']);
+    }
 
-        $response->assertStatus(200);
+    public function test_old_blade_pages_are_gone(): void
+    {
+        foreach (['/login', '/register', '/dashboard', '/profile', '/contact', '/forgot-password'] as $path) {
+            $this->get($path)->assertNotFound();
+        }
     }
 }

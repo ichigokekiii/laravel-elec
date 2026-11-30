@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 // handles the contact form POST
 class ContactController extends Controller
 {
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): JsonResponse
     {
         $request->validate([
             'name' => ['required', 'string', 'max:100'],
@@ -16,9 +16,7 @@ class ContactController extends Controller
             'message' => ['required', 'string', 'max:2000'],
         ]);
 
-        // no database save for this lab. just flash a thank you
-        return redirect()
-            ->route('contact')
-            ->with('success', 'Thanks! We got your message and will reply soon.');
+        // no database save for this lab. just say thank you
+        return response()->json(['message' => 'Thanks! We got your message and will reply soon.']);
     }
 }
